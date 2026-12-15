@@ -1,10 +1,8 @@
 import axios from 'axios';
 
-const configuredApiUrl = import.meta.env.VITE_API_URL;
-if (import.meta.env.PROD && !configuredApiUrl) {
-  throw new Error('VITE_API_URL must be configured for production builds');
-}
-export const API_URL = configuredApiUrl || 'http://localhost:5000/api';
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+export const API_URL =
+  configuredApiUrl || (import.meta.env.DEV ? 'http://localhost:5000/api' : '');
 
 const api = axios.create({
   baseURL: API_URL,
@@ -12,6 +10,9 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  if (!API_URL) {
+    throw new Error('Backend API is not configured. Set VITE_API_URL to enable this action.');
+  }
   const token = localStorage.getItem('accessToken');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

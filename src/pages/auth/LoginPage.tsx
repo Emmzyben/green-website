@@ -69,7 +69,7 @@ export default function LoginPage() {
         }
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Invalid credentials. Please try again.');
+      setError(err?.response?.data?.message || err?.message || 'Invalid credentials. Please try again.');
     } finally {
       setLoading(false);
     }

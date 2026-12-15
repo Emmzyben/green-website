@@ -37,7 +37,7 @@ export default function RegisterPage() {
         setStep('otp');
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Could not start registration.');
+      setError(err?.response?.data?.message || err?.message || 'Could not start registration.');
     } finally {
       setLoading(false);
     }
