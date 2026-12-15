@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/client';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<'request' | 'reset'>('request');
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -18,9 +19,9 @@ export default function ForgotPasswordPage() {
     setError('');
     setLoading(true);
     try {
-      await api.post('/auth/forgot-password', { emailOrPhone: identifier.trim() });
+      await api.post('/auth/forgot-password', { email: email.trim() });
       setMessage(
-        'If an active account matches that email or phone, a reset code was sent to the contact on file. Check your email inbox and spam folder, or SMS if your account has no email.'
+        'If an active account matches that email, a reset code was sent to the email. Check your email inbox and spam folder'
       );
       setStep('reset');
     } catch (err: any) {
@@ -32,8 +33,8 @@ export default function ForgotPasswordPage() {
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters.');
+    if (!isStrongPassword(newPassword)) {
+      setError(PASSWORD_POLICY_MESSAGE);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -44,7 +45,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     try {
       await api.post('/auth/reset-password', {
-        emailOrPhone: identifier.trim(),
+        email: email.trim(),
         otp: otp.trim(),
         password: newPassword,
         confirmPassword: newPassword,
@@ -58,8 +59,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] p-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="min-h-screen flex items-center justify-center bg-transparent p-6">
+      <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
         <h1 className="text-xl font-extrabold text-slate-900">Reset Password</h1>
         <p className="mt-1 text-xs text-slate-500">
           Recover access to your Doctor or Hospital account
@@ -80,14 +81,14 @@ export default function ForgotPasswordPage() {
           <form onSubmit={handleRequest} className="mt-5 space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Email or Phone
+                Email Address
               </label>
               <input
-                type="text"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 autoCapitalize="none"
-                autoComplete="username"
+                autoComplete="email"
                 required
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
               />
@@ -124,9 +125,10 @@ export default function ForgotPasswordPage() {
                 autoComplete="new-password"
                 minLength={8}
                 required
-                placeholder="At least 8 characters"
+                placeholder="Create a strong password"
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
               />
+              <p className="mt-1 text-xs text-slate-500">{PASSWORD_POLICY_MESSAGE}</p>
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Confirm New Password</label>

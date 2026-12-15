@@ -2,54 +2,53 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import RoleGuard from './components/layout/RoleGuard';
-import LandingPage from './pages/LandingPage';
-import AdminPortalPage from './pages/admin/AdminPortalPage';
-import AdminPortalLayout from './components/layout/AdminPortalLayout';
+import PageLoader from './components/ui/PageLoader';
 
-import LoginPage from './pages/auth/LoginPage';
-import RegisterPage from './pages/auth/RegisterPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import HospitalOnboardingPage from './pages/onboarding/HospitalOnboardingPage';
-import DoctorOnboardingPage from './pages/onboarding/DoctorOnboardingPage';
-
-import HospitalDashboardPage from './pages/hospital/HospitalDashboardPage';
-import FrontDeskBookingsPage from './pages/hospital/FrontDeskBookingsPage';
-import HospitalPatientsPage from './pages/hospital/HospitalPatientsPage';
-import HospitalPatientDetailPage from './pages/hospital/HospitalPatientDetailPage';
-import AdmitPatientPage from './pages/hospital/AdmitPatientPage';
-import HospitalStaffPage from './pages/hospital/HospitalStaffPage';
-import HospitalCapacityPage from './pages/hospital/HospitalCapacityPage';
-import HospitalAmbulancePage from './pages/hospital/HospitalAmbulancePage';
-import HospitalItemsPage from './pages/hospital/HospitalItemsPage';
-import HospitalBillingPage from './pages/hospital/HospitalBillingPage';
-import HospitalSubadminsPage from './pages/hospital/HospitalSubadminsPage';
-import HospitalProfilePage from './pages/hospital/HospitalProfilePage';
-import LabDashboardPage from './pages/department/LabDashboardPage';
-import RadiologyDashboardPage from './pages/department/RadiologyDashboardPage';
-import PharmacyDashboardPage from './pages/department/PharmacyDashboardPage';
-import DepartmentProfilePage from './pages/department/DepartmentProfilePage';
-
-import DoctorDashboardPage from './pages/doctor/DoctorDashboardPage';
-import DoctorHistoryPage from './pages/doctor/DoctorHistoryPage';
-import DoctorSchedulePage from './pages/doctor/DoctorSchedulePage';
-import DoctorProfilePage from './pages/doctor/DoctorProfilePage';
-import WalletPage from './pages/shared/WalletPage';
-
-import AdminHospitalsPage from './pages/admin/AdminHospitalsPage';
-import AdminItemsPage from './pages/admin/AdminItemsPage';
+const LandingPage = React.lazy(() => import('./pages/LandingPage'));
+const AdminPortalPage = React.lazy(() => import('./pages/admin/AdminPortalPage'));
+const AdminPortalLayout = React.lazy(() => import('./components/layout/AdminPortalLayout'));
+const LoginPage = React.lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = React.lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = React.lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const HospitalOnboardingPage = React.lazy(() => import('./pages/onboarding/HospitalOnboardingPage'));
+const DoctorOnboardingPage = React.lazy(() => import('./pages/onboarding/DoctorOnboardingPage'));
+const HospitalDashboardPage = React.lazy(() => import('./pages/hospital/HospitalDashboardPage'));
+const FrontDeskBookingsPage = React.lazy(() => import('./pages/hospital/FrontDeskBookingsPage'));
+const HospitalPatientsPage = React.lazy(() => import('./pages/hospital/HospitalPatientsPage'));
+const HospitalPatientDetailPage = React.lazy(() => import('./pages/hospital/HospitalPatientDetailPage'));
+const AdmitPatientPage = React.lazy(() => import('./pages/hospital/AdmitPatientPage'));
+const HospitalStaffPage = React.lazy(() => import('./pages/hospital/HospitalStaffPage'));
+const HospitalCapacityPage = React.lazy(() => import('./pages/hospital/HospitalCapacityPage'));
+const HospitalAmbulancePage = React.lazy(() => import('./pages/hospital/HospitalAmbulancePage'));
+const HospitalItemsPage = React.lazy(() => import('./pages/hospital/HospitalItemsPage'));
+const HospitalBillingPage = React.lazy(() => import('./pages/hospital/HospitalBillingPage'));
+const HospitalSubadminsPage = React.lazy(() => import('./pages/hospital/HospitalSubadminsPage'));
+const HospitalProfilePage = React.lazy(() => import('./pages/hospital/HospitalProfilePage'));
+const LabDashboardPage = React.lazy(() => import('./pages/department/LabDashboardPage'));
+const RadiologyDashboardPage = React.lazy(() => import('./pages/department/RadiologyDashboardPage'));
+const PharmacyDashboardPage = React.lazy(() => import('./pages/department/PharmacyDashboardPage'));
+const DepartmentProfilePage = React.lazy(() => import('./pages/department/DepartmentProfilePage'));
+const DoctorDashboardPage = React.lazy(() => import('./pages/doctor/DoctorDashboardPage'));
+const DoctorHistoryPage = React.lazy(() => import('./pages/doctor/DoctorHistoryPage'));
+const DoctorSchedulePage = React.lazy(() => import('./pages/doctor/DoctorSchedulePage'));
+const DoctorProfilePage = React.lazy(() => import('./pages/doctor/DoctorProfilePage'));
+const WalletPage = React.lazy(() => import('./pages/shared/WalletPage'));
+const AdminHospitalsPage = React.lazy(() => import('./pages/admin/AdminHospitalsPage'));
+const AdminItemsPage = React.lazy(() => import('./pages/admin/AdminItemsPage'));
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/onboarding/hospital" element={<HospitalOnboardingPage />} />
-          <Route path="/onboarding/doctor" element={<DoctorOnboardingPage />} />
+        <React.Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/onboarding/hospital" element={<HospitalOnboardingPage />} />
+            <Route path="/onboarding/doctor" element={<DoctorOnboardingPage />} />
 
           <Route
             path="/admin"
@@ -260,8 +259,9 @@ export default function App() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </React.Suspense>
       </BrowserRouter>
     </AuthProvider>
   );

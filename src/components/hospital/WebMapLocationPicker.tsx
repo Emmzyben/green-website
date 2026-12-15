@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Search } from 'lucide-react';
 import api from '../../api/client';
+import { loadLeaflet } from '../../utils/loadLeaflet';
 
 interface WebMapLocationPickerProps {
   initialLat?: number;
@@ -20,42 +21,54 @@ export default function WebMapLocationPicker({
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [selectedCoords, setSelectedCoords] = useState({ lat: initialLat, lng: initialLng });
+  const [mapError, setMapError] = useState('');
+  const queryRef = useRef(query);
+  const onSelectRef = useRef(onSelect);
+  queryRef.current = query;
+  onSelectRef.current = onSelect;
 
   useEffect(() => {
-    if (!mapRef.current || !window.L || mapInstance.current) return;
-    const L = window.L;
-    const map = L.map(mapRef.current).setView([initialLat, initialLng], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-    }).addTo(map);
+    let active = true;
+    loadLeaflet().then((L) => {
+      if (!active || !mapRef.current) return;
+      const map = L.map(mapRef.current).setView([initialLat, initialLng], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+      }).addTo(map);
 
-    const marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
-    marker.on('dragend', () => {
-      const pos = marker.getLatLng();
-      setSelectedCoords({ lat: pos.lat, lng: pos.lng });
-      onSelect({
-        address: query || `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`,
-        latitude: pos.lat,
-        longitude: pos.lng,
+      const marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+      marker.on('dragend', () => {
+        const pos = marker.getLatLng();
+        setSelectedCoords({ lat: pos.lat, lng: pos.lng });
+        onSelectRef.current({
+          address: queryRef.current || `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`,
+          latitude: pos.lat,
+          longitude: pos.lng,
+        });
       });
-    });
 
-    map.on('click', (e: any) => {
-      const { lat, lng } = e.latlng;
-      marker.setLatLng([lat, lng]);
-      setSelectedCoords({ lat, lng });
-      onSelect({
-        address: query || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
-        latitude: lat,
-        longitude: lng,
+      map.on('click', (e: any) => {
+        const { lat, lng } = e.latlng;
+        marker.setLatLng([lat, lng]);
+        setSelectedCoords({ lat, lng });
+        onSelectRef.current({
+          address: queryRef.current || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          latitude: lat,
+          longitude: lng,
+        });
       });
-    });
 
-    mapInstance.current = map;
-    markerRef.current = marker;
+      mapInstance.current = map;
+      markerRef.current = marker;
+    }).catch((error: unknown) => {
+      if (!active) return;
+      console.error('[WebMapLocationPicker] Could not load map', error);
+      setMapError('Interactive map could not be loaded. You can still enter an address and coordinates.');
+    });
 
     return () => {
-      map.remove();
+      active = false;
+      mapInstance.current?.remove();
       mapInstance.current = null;
     };
   }, []);
@@ -142,6 +155,7 @@ export default function WebMapLocationPicker({
         )}
       </div>
 
+      {mapError && <p role="alert" className="text-[11px] text-amber-700">{mapError}</p>}
       <div ref={mapRef} className="h-48 w-full rounded-xl border border-slate-200 overflow-hidden" />
       <p className="text-[11px] text-slate-500">
         Selected GPS: {selectedCoords.lat.toFixed(5)}, {selectedCoords.lng.toFixed(5)} (click or drag pin to adjust)

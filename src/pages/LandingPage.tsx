@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -49,6 +49,44 @@ const HERO_SLIDES = [
   },
 ];
 
+function RevealOnScroll({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry.isIntersecting);
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all duration-700 ease-out ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const { user } = useAuth();
   const [slideIdx, setSlideIdx] = useState(0);
@@ -71,7 +109,7 @@ export default function LandingPage() {
           : null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen bg-transparent text-slate-900">
       {/* ── Top Navbar ─────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
@@ -207,7 +245,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── 4-Role Overview ────────────────────────────────────────────────── */}
-      <section id="roles" className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
+      <section id="roles" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold uppercase tracking-wider text-[#00A86B]">
             Who uses Green
@@ -217,7 +255,7 @@ export default function LandingPage() {
           </h2>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
               icon: Building2,
@@ -243,12 +281,13 @@ export default function LandingPage() {
               where: 'Mobile App',
               desc: 'Receive nearby emergency requests, follow GPS directions to the patient, and alert the hospital on arrival.',
             },
-          ].map((item) => {
+          ].map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
+              <RevealOnScroll
                 key={item.role}
-                className="rounded-2xl border border-slate-200 bg-white p-6"
+                delay={idx * 75}
+                className="rounded-2xl border border-slate-200 bg-white/85 backdrop-blur-md p-6 hover:-translate-y-1.5 hover:shadow-lg transition-all duration-300"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#00A86B]">
@@ -260,7 +299,7 @@ export default function LandingPage() {
                 </div>
                 <h3 className="text-base font-extrabold text-slate-900">{item.role}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
-              </div>
+              </RevealOnScroll>
             );
           })}
         </div>
@@ -272,7 +311,7 @@ export default function LandingPage() {
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{ backgroundImage: "url('/hero-departments.jpg')" }}
         />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
@@ -290,7 +329,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 icon: BedDouble,
@@ -322,19 +361,20 @@ export default function LandingPage() {
                 title: 'Visiting & Resident Doctors',
                 desc: 'Manage your hospital doctors, their clinic days, and their consultation schedules in one place.',
               },
-            ].map((f) => {
+            ].map((f, idx) => {
               const Icon = f.icon;
               return (
-                <div
+                <RevealOnScroll
                   key={f.title}
-                  className="rounded-2xl border border-slate-700/80 bg-slate-800/80 p-6"
+                  delay={idx * 65}
+                  className="rounded-2xl border border-slate-700/80 bg-slate-800/80 backdrop-blur-md p-6 hover:-translate-y-1.5 hover:border-emerald-400/50 hover:shadow-xl transition-all duration-300"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-4 text-base font-extrabold text-white">{f.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">{f.desc}</p>
-                </div>
+                </RevealOnScroll>
               );
             })}
           </div>
@@ -343,7 +383,7 @@ export default function LandingPage() {
 
       {/* ── Hospital Departments ───────────────────────────────────────────── */}
       <section className="border-b border-slate-200/70 bg-[#F8FAFC]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-18 sm:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-extrabold uppercase tracking-wider text-[#00A86B]">
               Hospital Departments
@@ -356,7 +396,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 icon: FlaskConical,
@@ -382,12 +422,13 @@ export default function LandingPage() {
                 title: 'Billing & Subadmins',
                 desc: 'Every service request creates a patient bill automatically, ready for payment at the hospital desk.',
               },
-            ].map((dept) => {
+            ].map((dept, idx) => {
               const Icon = dept.icon;
               return (
-                <div
+                <RevealOnScroll
                   key={dept.title}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                  delay={idx * 75}
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white/90 backdrop-blur-md hover:-translate-y-1.5 hover:shadow-lg transition-all duration-300"
                 >
                   <img
                     src={dept.image}
@@ -401,7 +442,7 @@ export default function LandingPage() {
                     <h3 className="mt-3 text-base font-extrabold text-slate-900">{dept.title}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{dept.desc}</p>
                   </div>
-                </div>
+                </RevealOnScroll>
               );
             })}
           </div>
@@ -409,7 +450,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Doctor Features ────────────────────────────────────────────────── */}
-      <section id="doctors" className="mx-auto max-w-7xl px-4 py-16 sm:px-8">
+      <section id="doctors" className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#00A86B]">
@@ -427,7 +468,7 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {[
             {
               icon: CheckCircle2,
@@ -460,7 +501,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Patient & Ambulance Mobile App ─────────────────────────────────── */}
-      <section id="mobile" className="mx-auto max-w-7xl px-4 pb-16 sm:px-8">
+      <section id="mobile" className="mx-auto max-w-7xl px-4 pb-20 sm:px-8">
         <div className="rounded-3xl border border-[#A7F3D0] bg-[#ECFDF5] p-8 sm:p-10">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="max-w-2xl">
@@ -532,7 +573,7 @@ export default function LandingPage() {
 
       {/* ── Prominent Bottom CTA Banner ────────────────────────────────────── */}
       <section className="bg-[#065F46] text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="mx-auto max-w-7xl px-4 py-18 sm:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold">
               Ready to set up your hospital or doctor account?
@@ -564,7 +605,7 @@ export default function LandingPage() {
         style={{ backgroundImage: "url('/login-bg.jpg')" }}
       >
         <div className="absolute inset-0 bg-slate-950/88" />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-18 sm:px-8">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <img

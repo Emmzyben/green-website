@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pencil, Plus, RefreshCw, Save, ShieldCheck, X } from 'lucide-react';
 import api from '../../api/client';
 import { PageHeader, StatusBadge } from '../../components/ui/UiPrimitives';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
 
 type SubadminPermission = 'hospital_review' | 'ambulance_review' | 'account_status' | 'catalog_manage';
 
@@ -88,10 +89,14 @@ export default function AdminSubadminsPage() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setSaving(true);
     setError('');
     setEmailWarning('');
     setMessage('');
+    if (!editing && !isStrongPassword(password)) {
+      setError(PASSWORD_POLICY_MESSAGE);
+      return;
+    }
+    setSaving(true);
     try {
       if (editing) {
         const response = await api.patch(`/admin/subadmins/${editing.id}`, {
@@ -167,7 +172,7 @@ export default function AdminSubadminsPage() {
             <label className="text-xs font-bold text-slate-700 sm:col-span-2">
               Password
               <input required type="password" minLength={8} maxLength={72} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-emerald-500" />
-              <span className="mt-1 block font-normal text-slate-500">The subadmin will receive this password with their login email.</span>
+              <span className="mt-1 block font-normal text-slate-500">{PASSWORD_POLICY_MESSAGE} The subadmin will receive this password with their login email.</span>
             </label>
           )}
         </div>

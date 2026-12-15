@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 export default function LoginPage() {
   const navigate = useNavigate();
   const { setSession } = useAuth();
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -15,8 +15,8 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!identifier.trim() || !password) {
-      setError('Please enter your email or phone and password.');
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.');
       return;
     }
     setError('');
@@ -24,7 +24,7 @@ export default function LoginPage() {
 
     try {
       const res = await api.post('/auth/login', {
-        emailOrPhone: identifier.trim(),
+        email: email.trim(),
         password,
       });
 
@@ -50,8 +50,7 @@ export default function LoginPage() {
 
         const authUser = {
           id: userId,
-          email: identifier.includes('@') ? identifier.trim() : null,
-          phone: !identifier.includes('@') ? identifier.trim() : null,
+          email: email.trim(),
           role,
           department,
           onboarding_step: onboardingCompleted ? 'completed' : 'pending',
@@ -77,7 +76,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC]">
+    <div className="min-h-screen flex bg-transparent">
       {/* Left green brand panel with background image */}
       <div
         className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 text-white relative overflow-hidden bg-cover bg-center"
@@ -96,39 +95,44 @@ export default function LoginPage() {
         <div className="relative z-10 max-w-md">
 
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-            Sign in to your hospital or clinic portal.
+            Sign in to your account.
           </h1>
-          <p className="mt-4 text-emerald-50/90 text-sm leading-relaxed">
-            Check in patients at reception, manage beds and wards, review doctor notes,
-            and track incoming ambulances.
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-black/20 backdrop-blur-xs p-4 border border-white/15">
-              <Building2 className="h-5 w-5 text-emerald-300 mb-2" />
-              <p className="text-sm font-bold">Hospitals &amp; Clinics</p>
-              <p className="text-xs text-emerald-100/85 mt-1">
-                Wards, beds, admissions, front-desk check-in, staff, and ambulance map.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-black/20 backdrop-blur-xs p-4 border border-white/15">
-              <Stethoscope className="h-5 w-5 text-emerald-300 mb-2" />
-              <p className="text-sm font-bold">Doctors</p>
-              <p className="text-xs text-emerald-100/85 mt-1">
-                Consultation schedules, checked-in patient queue, notes, and admissions.
-              </p>
-            </div>
+          <div className="mt-8 grid grid-cols-2 gap-8">
+            <section>
+              <div className="mb-3 flex items-center gap-2.5">
+                <Building2 className="h-5 w-5 shrink-0 text-emerald-300" />
+                <h2 className="text-sm font-bold">Hospitals &amp; Clinics</h2>
+              </div>
+              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-emerald-100/85 marker:text-emerald-300">
+                <li>Check in patients and manage bookings</li>
+                <li>Track beds, wards, and admissions</li>
+                <li>Manage doctors and hospital staff</li>
+                <li>Monitor ambulance dispatches</li>
+              </ul>
+            </section>
+            <section>
+              <div className="mb-3 flex items-center gap-2.5">
+                <Stethoscope className="h-5 w-5 shrink-0 text-emerald-300" />
+                <h2 className="text-sm font-bold">Doctors</h2>
+              </div>
+              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-emerald-100/85 marker:text-emerald-300">
+                <li>Review checked-in patients</li>
+                <li>Manage consultation schedules</li>
+                <li>Record consultation notes and orders</li>
+                <li>Review consultation history and admissions</li>
+              </ul>
+            </section>
           </div>
         </div>
 
         <p className="relative z-10 text-xs text-emerald-100/75">
-          Looking for patient booking or ambulance tracking? Use the Green mobile app.
+          Looking to book a doctor appointment or book an ambulance? <b style={{ color: '#ffffff',fontSize:'15px' }}>Use the Green mobile app.</b>
         </p>
       </div>
 
       {/* Right login form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
           <div className="mb-5">
             <Link
               to="/"
@@ -160,14 +164,15 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Email or Phone Number
+                Email Address
               </label>
               <input
-                type="text"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 autoCapitalize="none"
-                autoComplete="username"
+                autoComplete="email"
+                required
                 placeholder="doctor@hospital.com"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#00A86B] focus:bg-white focus:outline-none"
               />

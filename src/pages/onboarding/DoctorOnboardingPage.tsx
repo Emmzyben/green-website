@@ -105,7 +105,7 @@ export default function DoctorOnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC]">
+    <div className="min-h-screen flex bg-transparent">
       {/* Left green brand panel */}
       <div
         className="hidden lg:flex lg:w-5/12 lg:sticky lg:top-0 lg:h-screen flex-col justify-between p-12 text-white relative overflow-hidden bg-cover bg-center"
@@ -135,7 +135,7 @@ export default function DoctorOnboardingPage() {
 
       {/* Right onboarding form */}
       <div className="flex-1 flex items-center justify-center py-10 px-4 sm:px-8">
-        <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="w-full max-w-xl rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <a href="/" className="text-xs font-bold text-slate-500 hover:text-[#00A86B]">
               &larr; Back to Home

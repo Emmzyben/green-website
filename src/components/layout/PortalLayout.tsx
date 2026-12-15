@@ -176,6 +176,12 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
   const SidebarContent = () => (
     <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-[#065F46] via-[#064E3B] to-[#022C22] text-white border-r border-emerald-300/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]">
+      <div
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 900' preserveAspectRatio='none'%3E%3Cpath fill='rgba(255,255,255,0.08)' d='M0,160 C90,220 210,100 300,170 L300,0 L0,0 Z'/%3E%3Cpath fill='rgba(16,185,129,0.14)' d='M0,660 C110,580 190,740 300,640 L300,900 L0,900 Z'/%3E%3Cpath fill='none' stroke='rgba(255,255,255,0.16)' stroke-width='1.5' d='M0,380 C100,320 200,450 300,370'/%3E%3Cpath fill='none' stroke='rgba(167,243,208,0.15)' stroke-width='1.5' d='M0,430 C110,370 210,500 300,420'/%3E%3C/svg%3E")`,
+        }}
+      />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/20" />
       {/* Brand */}
       <div className="relative z-10 flex h-16 items-center gap-2.5 px-6 border-b border-white/15">
@@ -374,7 +380,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bell, Lock, CheckCircle2 } from 'lucide-react';
 import api from '../api/client';
 import { Modal } from './ui/UiPrimitives';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../utils/passwordPolicy';
 
 export default function AccountSettingsCard() {
   const [prefs, setPrefs] = useState({
@@ -46,8 +47,8 @@ export default function AccountSettingsCard() {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      setPwError('New password must be at least 8 characters.');
+    if (!isStrongPassword(newPassword)) {
+      setPwError(PASSWORD_POLICY_MESSAGE);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -170,7 +171,7 @@ export default function AccountSettingsCard() {
         open={pwOpen}
         onClose={() => setPwOpen(false)}
         title="Change Password"
-        subtitle="Enter your current password and choose a new password (min. 8 characters)."
+        subtitle="Choose a password with at least 8 characters, an uppercase letter, a number, and a special character."
       >
         <form onSubmit={handleChangePassword} className="space-y-4">
           {pwError && (
@@ -206,7 +207,7 @@ export default function AccountSettingsCard() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
-              placeholder="At least 8 characters"
+              placeholder="Create a strong password"
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-[#00A86B] focus:outline-none"
             />
           </div>

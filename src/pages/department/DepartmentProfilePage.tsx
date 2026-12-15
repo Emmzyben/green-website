@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, KeyRound, UserCircle, LogOut } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
 
 export default function DepartmentProfilePage() {
   const navigate = useNavigate();
@@ -31,6 +32,10 @@ export default function DepartmentProfilePage() {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if (!isStrongPassword(newPassword)) {
+      setError(PASSWORD_POLICY_MESSAGE);
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setError('New passwords do not match');
       return;
@@ -136,18 +141,19 @@ export default function DepartmentProfilePage() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#00A86B] focus:outline-none"
             />
+            <p className="mt-1 text-xs text-slate-500">{PASSWORD_POLICY_MESSAGE}</p>
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Confirm New Password</label>
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#00A86B] focus:outline-none"

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Building2, Stethoscope, ArrowRight, CheckCircle2 } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [userId, setUserId] = useState<number | null>(null);
   const [otp, setOtp] = useState('');
+  const [passwordSetupToken, setPasswordSetupToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -55,6 +57,11 @@ export default function RegisterPage() {
         otp: otp.trim(),
       });
       if (res.data?.success) {
+        const token = res.data.data?.passwordSetupToken;
+        if (typeof token !== 'string' || token.length !== 64) {
+          throw new Error('Verification did not return password setup authorization.');
+        }
+        setPasswordSetupToken(token);
         setStep('password');
       }
     } catch (err: any) {
@@ -66,8 +73,8 @@ export default function RegisterPage() {
 
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    if (!isStrongPassword(password)) {
+      setError(PASSWORD_POLICY_MESSAGE);
       return;
     }
     if (password !== confirmPassword) {
@@ -79,6 +86,7 @@ export default function RegisterPage() {
     try {
       const res = await api.post('/auth/set-password', {
         userId,
+        passwordSetupToken,
         password,
         confirmPassword,
       });
@@ -109,7 +117,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC]">
+    <div className="min-h-screen flex bg-transparent">
       {/* Left green brand panel with background image */}
       <div
         className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 text-white relative overflow-hidden bg-cover bg-center"
@@ -134,32 +142,42 @@ export default function RegisterPage() {
             patient visits, wards, and clinical departments.
           </p>
 
-          <div className="mt-8 grid grid-cols-2 gap-4">
-            <div className="rounded-2xl bg-black/20 backdrop-blur-xs p-4 border border-white/15">
-              <Building2 className="h-5 w-5 text-emerald-300 mb-2" />
-              <p className="text-sm font-bold">Hospitals &amp; Clinics</p>
-              <p className="text-xs text-emerald-100/85 mt-1">
-                Wards, beds, admissions, departments, and ambulance tracking.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-black/20 backdrop-blur-xs p-4 border border-white/15">
-              <Stethoscope className="h-5 w-5 text-emerald-300 mb-2" />
-              <p className="text-sm font-bold">Doctors</p>
-              <p className="text-xs text-emerald-100/85 mt-1">
-                Consultation schedules, patient history, notes, and lab orders.
-              </p>
-            </div>
+          <div className="mt-8 grid grid-cols-2 gap-8">
+            <section>
+              <div className="mb-3 flex items-center gap-2.5">
+                <Building2 className="h-5 w-5 shrink-0 text-emerald-300" />
+                <h2 className="text-sm font-bold">Hospitals &amp; Clinics</h2>
+              </div>
+              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-emerald-100/85 marker:text-emerald-300">
+                <li>Check in patients and manage bookings</li>
+                <li>Track beds, wards, and admissions</li>
+                <li>Manage doctors and hospital staff</li>
+                <li>Monitor ambulance dispatches</li>
+              </ul>
+            </section>
+            <section>
+              <div className="mb-3 flex items-center gap-2.5">
+                <Stethoscope className="h-5 w-5 shrink-0 text-emerald-300" />
+                <h2 className="text-sm font-bold">Doctors</h2>
+              </div>
+              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-emerald-100/85 marker:text-emerald-300">
+                <li>Review checked-in patients</li>
+                <li>Manage consultation schedules</li>
+                <li>Record consultation notes and orders</li>
+                <li>Review consultation history and admissions</li>
+              </ul>
+            </section>
           </div>
         </div>
 
         <p className="relative z-10 text-xs text-emerald-100/75">
-          Looking for patient booking or ambulance tracking? Use the Green mobile app.
+          Looking to book a doctor appointment or book an ambulance? <b style={{ color: '#ffffff',fontSize:'15px' }}>Use the Green mobile app.</b>
         </p>
       </div>
 
       {/* Right registration form */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <Link
               to="/"
@@ -300,9 +318,10 @@ export default function RegisterPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
+                  placeholder="Create a strong password"
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
                 />
+                <p className="mt-1 text-xs text-slate-500">{PASSWORD_POLICY_MESSAGE}</p>
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">

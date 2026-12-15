@@ -11,7 +11,7 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
@@ -48,7 +48,7 @@ export function StatCard({
   return (
     <Tag
       onClick={onClick}
-      className={`text-left rounded-2xl border border-slate-200 bg-white p-5 transition-all ${
+      className={`text-left rounded-2xl border border-slate-200 bg-white p-6 transition-all ${
         onClick ? 'hover:border-[#A7F3D0] hover:shadow-sm cursor-pointer' : ''
       }`}
     >
@@ -58,8 +58,8 @@ export function StatCard({
           {icon}
         </div>
       </div>
-      <div className="mt-3 text-3xl font-extrabold text-slate-900">{value}</div>
-      {hint && <p className="mt-1 text-xs font-medium text-slate-500">{hint}</p>}
+      <div className="mt-4 text-3xl font-extrabold text-slate-900">{value}</div>
+      {hint && <p className="mt-2 text-xs font-medium text-slate-500">{hint}</p>}
     </Tag>
   );
 }
@@ -98,8 +98,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-8 py-16 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
         {icon}
       </div>
       <h3 className="text-base font-bold text-slate-900">{title}</h3>

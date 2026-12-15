@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BedDouble,
@@ -13,20 +13,11 @@ import {
 import api from '../../api/client';
 import { PageHeader, StatCard, StatusBadge } from '../../components/ui/UiPrimitives';
 
-declare global {
-  interface Window {
-    L?: any;
-  }
-}
-
 export default function HospitalDashboardPage() {
   const navigate = useNavigate();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [pendingAffiliations, setPendingAffiliations] = useState(0);
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstanceRef = useRef<any>(null);
-
   const fetchDashboard = useCallback(async () => {
     try {
       const [dashRes, staffRes] = await Promise.allSettled([
@@ -55,69 +46,6 @@ export default function HospitalDashboardPage() {
     const timer = setInterval(fetchDashboard, 15000);
     return () => clearInterval(timer);
   }, [fetchDashboard]);
-
-  // Initialize / update Leaflet map for ambulance fleet
-  useEffect(() => {
-    if (!mapContainerRef.current || !window.L || !data) return;
-    const L = window.L;
-    const lat = Number(data.facility?.gps_lat) || 6.5244;
-    const lng = Number(data.facility?.gps_lng) || 3.3792;
-
-    if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current).setView([lat, lng], 12);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-      }).addTo(map);
-      mapInstanceRef.current = map;
-    }
-
-    const map = mapInstanceRef.current;
-    // Clear existing markers
-    map.eachLayer((layer: any) => {
-      if (layer instanceof L.Marker || layer instanceof L.CircleMarker) {
-        map.removeLayer(layer);
-      }
-    });
-
-    // Hospital marker
-    L.circleMarker([lat, lng], {
-      radius: 10,
-      color: '#065F46',
-      fillColor: '#00A86B',
-      fillOpacity: 0.9,
-      weight: 2,
-    })
-      .addTo(map)
-      .bindPopup(`<strong>${data.facility?.facility_name || 'Your Hospital'}</strong>`);
-
-    const dispatches = data.emergencies?.activeDispatches || [];
-    dispatches.forEach((d: any) => {
-      const dLat = Number(d.pickup_lat);
-      const dLng = Number(d.pickup_lng);
-      if (Number.isFinite(dLat) && Number.isFinite(dLng)) {
-        L.circleMarker([dLat, dLng], {
-          radius: 8,
-          color: '#991B1B',
-          fillColor: '#DC2626',
-          fillOpacity: 0.85,
-          weight: 2,
-        })
-          .addTo(map)
-          .bindPopup(
-            `<strong>${d.emergency_type || 'Emergency'}</strong><br/>${d.patient_name || 'Patient'}`
-          );
-      }
-    });
-  }, [data]);
-
-  useEffect(() => {
-    return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
-    };
-  }, []);
 
   if (loading && !data) {
     return (

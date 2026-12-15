@@ -6,8 +6,12 @@ import { StatCard, StatusBadge } from '../ui/UiPrimitives';
 export default function AdminWalletPanel() {
   const [overview, setOverview] = useState<any>(null);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
-  const [statusFilter, setStatusFilter] = useState<'pending' | 'approved' | 'rejected'>('pending');
+  const [statusFilter, setStatusFilter] = useState<
+    'pending' | 'processing' | 'completed' | 'failed' | 'rejected' | 'review' | 'approved'
+  >('pending');
   const [loading, setLoading] = useState(true);
+  const [reviewError, setReviewError] = useState('');
+  const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [bookingSplit, setBookingSplit] = useState({ hospital_percent: '60', doctor_percent: '35', platform_percent: '5' });
   const [splitSaving, setSplitSaving] = useState(false);
   const [splitMessage, setSplitMessage] = useState('');
@@ -39,8 +43,16 @@ export default function AdminWalletPanel() {
   }, [loadData]);
 
   const handleReview = async (id: number, action: 'approve' | 'reject') => {
-    await api.patch(`/admin/wallet/withdrawals/${id}`, { action });
-    loadData();
+    setReviewError('');
+    setReviewingId(id);
+    try {
+      await api.patch(`/admin/wallet/withdrawals/${id}`, { action });
+      await loadData();
+    } catch (error: any) {
+      setReviewError(error?.response?.data?.message || 'Could not review the withdrawal.');
+    } finally {
+      setReviewingId(null);
+    }
   };
 
   const saveBookingSplit = async (event: React.FormEvent) => {
@@ -133,14 +145,20 @@ export default function AdminWalletPanel() {
           <h3 className="text-sm font-extrabold text-slate-900">Withdrawal Requests</h3>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
+            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
             className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold"
           >
             <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="completed">Completed</option>
+            <option value="failed">Failed</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
+            <option value="review">Needs review</option>
           </select>
         </div>
+
+        {reviewError && <p className="border-b border-red-100 bg-red-50 px-5 py-3 text-xs font-semibold text-red-700">{reviewError}</p>}
 
         {loading ? (
           <div className="p-6 text-center text-xs text-slate-500">Loading withdrawals...</div>
@@ -152,7 +170,7 @@ export default function AdminWalletPanel() {
               <tr>
                 <th className="px-4 py-3">User / Role</th>
                 <th className="px-4 py-3">Bank Details</th>
-                <th className="px-4 py-3">Amount</th>
+                <th className="px-4 py-3">Wallet debit / payout</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
@@ -168,25 +186,40 @@ export default function AdminWalletPanel() {
                     {w.bank_name} · {w.account_number}
                     <span className="block text-[11px] text-slate-500">{w.account_name}</span>
                   </td>
-                  <td className="px-4 py-3 font-extrabold">₦{Number(w.amount).toLocaleString()}</td>
+                  <td className="px-4 py-3">
+                    <span className="block font-extrabold">Debit ₦{Number(w.amount).toLocaleString()}</span>
+                    <span className="block text-[11px] text-slate-500">Fee ₦{Number(w.transfer_fee || 0).toLocaleString()}</span>
+                    <span className="block text-[11px] font-semibold text-slate-700">Payout ₦{Number(w.transfer_amount || w.amount).toLocaleString()}</span>
+                  </td>
                   <td className="px-4 py-3">
                     <StatusBadge
                       label={w.status}
-                      tone={w.status === 'approved' ? 'green' : w.status === 'rejected' ? 'red' : 'amber'}
+                      tone={
+                        ['completed', 'approved'].includes(w.status)
+                          ? 'green'
+                          : ['failed', 'rejected'].includes(w.status)
+                            ? 'red'
+                            : 'amber'
+                      }
                     />
+                    {w.transfer_failure_reason && (
+                      <span className="mt-1 block max-w-48 text-[10px] text-red-600">{w.transfer_failure_reason}</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right space-x-2">
                     {w.status === 'pending' && (
                       <>
                         <button
                           onClick={() => handleReview(w.id, 'approve')}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#00A86B] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                          disabled={reviewingId === w.id}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#00A86B] px-2.5 py-1 text-[11px] font-bold text-white disabled:opacity-50 cursor-pointer"
                         >
-                          <CheckCircle2 className="h-3 w-3" /> Approve
+                          <CheckCircle2 className="h-3 w-3" /> Approve &amp; send
                         </button>
                         <button
                           onClick={() => handleReview(w.id, 'reject')}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-600 cursor-pointer"
+                          disabled={reviewingId === w.id}
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-600 disabled:opacity-50 cursor-pointer"
                         >
                           <XCircle className="h-3 w-3" /> Reject
                         </button>

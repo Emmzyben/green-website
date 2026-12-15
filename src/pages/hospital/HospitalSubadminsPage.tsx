@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { UserPlus, ShieldCheck, Power, CheckCircle2, XCircle, Pencil } from 'lucide-react';
 import api from '../../api/client';
 import { PageHeader, EmptyState } from '../../components/ui/UiPrimitives';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
 
 interface Subadmin {
   id: number;
@@ -52,6 +53,10 @@ export default function HospitalSubadminsPage() {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if ((!editingSubadmin || password) && !isStrongPassword(password)) {
+      setError(PASSWORD_POLICY_MESSAGE);
+      return;
+    }
     setSubmitting(true);
     try {
       if (editingSubadmin) {
@@ -183,12 +188,13 @@ export default function HospitalSubadminsPage() {
             <input
               type="password"
               required={!editingSubadmin}
-              minLength={editingSubadmin ? undefined : 6}
+              minLength={editingSubadmin ? undefined : 8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={editingSubadmin ? 'Leave blank to keep current password' : 'Minimum 6 characters'}
+              placeholder={editingSubadmin ? 'Leave blank to keep current password' : 'Create a strong password'}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-[#00A86B] focus:outline-none"
             />
+            {!editingSubadmin && <p className="mt-1 text-xs text-slate-500">{PASSWORD_POLICY_MESSAGE}</p>}
           </div>
 
           <button
