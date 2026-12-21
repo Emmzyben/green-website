@@ -198,6 +198,7 @@ export default function AdminPortalPage() {
   const [userStatus, setUserStatus] = useState('all');
   const [userPage, setUserPage] = useState(1);
   const [userPages, setUserPages] = useState(1);
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [operations, setOperations] = useState<Operations | null>(null);
   const [operationsLoading, setOperationsLoading] = useState(false);
   const [operationsError, setOperationsError] = useState('');
@@ -438,6 +439,57 @@ export default function AdminPortalPage() {
     } catch (error: any) {
       setActionError(error?.response?.data?.message || error?.message || 'Account status could not be updated.');
     }
+  };
+
+  const deleteUserAccount = async (account: PlatformUser) => {
+    const label = account.display_name || account.email || account.phone || `Account #${account.id}`;
+    if (!window.confirm(`Permanently delete ${label}? This action cannot be undone.`)) {
+      return;
+    }
+    setActionMessage('');
+    setActionError('');
+    try {
+      const response = await api.delete(`/admin/users/${account.id}`);
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || 'Account could not be deleted.');
+      }
+      setActionMessage(`${label} deleted.`);
+      setSelectedUserIds((prev) => prev.filter((id) => id !== account.id));
+      await Promise.all([loadUsers(), loadOverview()]);
+    } catch (error: any) {
+      setActionError(error?.response?.data?.message || error?.message || 'Account could not be deleted.');
+    }
+  };
+
+  const deleteSelectedUsers = async () => {
+    if (selectedUserIds.length === 0) return;
+    if (!window.confirm(`Permanently delete ${selectedUserIds.length} selected account(s)? This action cannot be undone.`)) {
+      return;
+    }
+    setActionMessage('');
+    setActionError('');
+    let deletedCount = 0;
+    const errors: string[] = [];
+    for (const id of selectedUserIds) {
+      try {
+        const response = await api.delete(`/admin/users/${id}`);
+        if (response.data?.success) {
+          deletedCount += 1;
+        } else {
+          errors.push(response.data?.message || `Failed to delete #${id}`);
+        }
+      } catch (error: any) {
+        errors.push(error?.response?.data?.message || error?.message || `Failed to delete #${id}`);
+      }
+    }
+    if (deletedCount > 0) {
+      setActionMessage(`Deleted ${deletedCount} account(s).`);
+    }
+    if (errors.length > 0) {
+      setActionError(errors[0]);
+    }
+    setSelectedUserIds([]);
+    await Promise.all([loadUsers(), loadOverview()]);
   };
 
   const renderOverview = () => {
@@ -797,10 +849,49 @@ export default function AdminPortalPage() {
           <EmptyPanel title="No accounts found" description="Try changing your search or filters." />
         ) : (
           <>
+            {selectedUserIds.length > 0 && (
+              <div className="flex items-center justify-between border-b border-red-100 bg-red-50/70 px-4 py-2.5 text-xs">
+                <span className="font-bold text-red-800">{selectedUserIds.length} account(s) selected</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedUserIds([])}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold text-slate-600 hover:bg-slate-50"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={deleteSelectedUsers}
+                    className="rounded-lg bg-red-600 px-3 py-1.5 font-bold text-white hover:bg-red-700"
+                  >
+                    Delete Selected
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-xs">
                 <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
                   <tr>
+                    <th className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all deletable accounts"
+                        checked={
+                          users.filter((u) => u.id !== user?.id && u.role !== 'admin').length > 0 &&
+                          users
+                            .filter((u) => u.id !== user?.id && u.role !== 'admin')
+                            .every((u) => selectedUserIds.includes(u.id))
+                        }
+                        onChange={(e) => {
+                          const deletableIds = users
+                            .filter((u) => u.id !== user?.id && u.role !== 'admin')
+                            .map((u) => u.id);
+                          setSelectedUserIds(e.target.checked ? deletableIds : []);
+                        }}
+                      />
+                    </th>
                     <th className="px-4 py-3 font-extrabold">Account</th>
                     <th className="px-4 py-3 font-extrabold">Role</th>
                     <th className="px-4 py-3 font-extrabold">Status</th>
@@ -815,6 +906,22 @@ export default function AdminPortalPage() {
                     return (
                       <tr key={account.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-3.5">
+                          {!isCurrentAdmin && account.role !== 'admin' && (
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${account.display_name || account.email || account.id}`}
+                              checked={selectedUserIds.includes(account.id)}
+                              onChange={(e) => {
+                                setSelectedUserIds((prev) =>
+                                  e.target.checked
+                                    ? [...prev, account.id]
+                                    : prev.filter((id) => id !== account.id)
+                                );
+                              }}
+                            />
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
                           <p className="font-bold text-slate-900">{account.display_name || account.email || account.phone || `Account #${account.id}`}</p>
                           <p className="mt-0.5 text-slate-500">{account.email || account.phone || `Account #${account.id}`}</p>
                         </td>
@@ -822,11 +929,22 @@ export default function AdminPortalPage() {
                         <td className="px-4 py-3.5"><StatusBadge label={account.status.replaceAll('_', ' ')} tone={statusTone(account.status)} /></td>
                         <td className="px-4 py-3.5 text-slate-500">{formatDate(account.created_at)}</td>
                         <td className="px-4 py-3.5 text-right">
-                          {isCurrentAdmin ? <span className="text-slate-400">Current account</span> : canManage ? (
-                            <button type="button" onClick={() => updateUserStatus(account)} className={`rounded-lg border px-3 py-1.5 font-bold ${account.status === 'suspended' ? 'border-emerald-200 text-emerald-800 hover:bg-emerald-50' : 'border-red-200 text-red-700 hover:bg-red-50'}`}>
-                              {account.status === 'suspended' ? 'Restore' : 'Suspend'}
-                            </button>
-                          ) : <span className="text-slate-400">Unavailable</span>}
+                          {isCurrentAdmin ? (
+                            <span className="text-slate-400">Current account</span>
+                          ) : (
+                            <div className="inline-flex items-center gap-2">
+                              {canManage && (
+                                <button type="button" onClick={() => updateUserStatus(account)} className={`rounded-lg border px-3 py-1.5 font-bold ${account.status === 'suspended' ? 'border-emerald-200 text-emerald-800 hover:bg-emerald-50' : 'border-red-200 text-red-700 hover:bg-red-50'}`}>
+                                  {account.status === 'suspended' ? 'Restore' : 'Suspend'}
+                                </button>
+                              )}
+                              {account.role !== 'admin' && (
+                                <button type="button" onClick={() => deleteUserAccount(account)} className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 font-bold text-red-700 hover:bg-red-100">
+                                  Delete
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );

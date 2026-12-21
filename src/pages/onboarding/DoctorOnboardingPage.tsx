@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import AuthSplitLayout from '../../components/landing/AuthSplitLayout';
 
 type Facility = {
   user_id: number;
@@ -36,9 +37,8 @@ const specialties = [
   'Other / Custom Specialty',
 ];
 
-const fieldClassName =
-  'w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none';
-const labelClassName = 'block text-xs font-bold text-slate-700 mb-1.5';
+const fieldClassName = 'form-control bg-light border-0 py-3';
+const labelClassName = 'form-label fw-bold text-dark mb-1';
 
 export default function DoctorOnboardingPage() {
   const navigate = useNavigate();
@@ -105,45 +105,18 @@ export default function DoctorOnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-transparent">
-      {/* Left green brand panel */}
-      <div
-        className="hidden lg:flex lg:w-5/12 lg:sticky lg:top-0 lg:h-screen flex-col justify-between p-12 text-white relative overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: "url('/login-bg.jpg')" }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-[#064E3B]/92 via-[#065F46]/82 to-[#047857]/78" />
-        <div className="relative z-10 flex items-center">
-          <img
-            src="/logo.png"
-            alt="Green"
-            className="h-12 w-auto rounded-xl object-contain bg-white/95 px-2.5 py-1.5 shadow-md"
-          />
-        </div>
-        <div className="relative z-10 max-w-md">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-            Set up your doctor profile.
-          </h1>
-          <p className="mt-4 text-emerald-50/90 text-sm leading-relaxed">
-            Connect with an approved hospital or clinic, add your medical specialty,
-            and start seeing patients.
-          </p>
-        </div>
-        <p className="relative z-10 text-xs text-emerald-100/75">
-          Need help? Contact support@greenhealth.ng
+    <AuthSplitLayout
+      title="Set Up Your Doctor Profile."
+      subtitle="Connect with an approved hospital or clinic, add your medical specialty, and start seeing patients."
+    >
+      <div className="mb-4">
+        <h4 className="text-uppercase text-primary">Doctor Profile</h4>
+        <h2 className="mb-1">Set up your doctor profile</h2>
+        <p className="text-muted mb-0">
+          Connect with an approved hospital or clinic, add your medical specialty, and start seeing
+          patients.
         </p>
       </div>
-
-      {/* Right onboarding form */}
-      <div className="flex-1 flex items-center justify-center py-10 px-4 sm:px-8">
-        <div className="w-full max-w-xl rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
-            <a href="/" className="text-xs font-bold text-slate-500 hover:text-[#00A86B]">
-              &larr; Back to Home
-            </a>
-            <a href="/login" className="text-xs font-bold text-[#00A86B] hover:text-[#008F5B]">
-              Back to Login &rarr;
-            </a>
-          </div>
           <div className="flex flex-col items-center text-center gap-3 mb-6">
             <img src="/logo.png" alt="Green" className="h-11 w-auto rounded-xl object-contain" />
             <div>
@@ -253,13 +226,11 @@ export default function DoctorOnboardingPage() {
           <button
             type="submit"
             disabled={loading || loadingFacilities || !!facilityError || facilities.length === 0}
-            className="mt-4 w-full rounded-xl bg-[#00A86B] px-4 py-3 text-sm font-bold text-white hover:bg-[#008F5B] disabled:opacity-60 cursor-pointer"
+            className="btn btn-primary w-100 py-3 rounded-pill mt-4"
           >
             {loading ? 'Saving...' : 'Complete Doctor Setup'}
           </button>
         </form>
-        </div>
-      </div>
-    </div>
+    </AuthSplitLayout>
   );
 }

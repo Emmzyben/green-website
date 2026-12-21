@@ -4,7 +4,13 @@ import { AuthProvider } from './context/AuthContext';
 import RoleGuard from './components/layout/RoleGuard';
 import PageLoader from './components/ui/PageLoader';
 
-const LandingPage = React.lazy(() => import('./pages/LandingPage'));
+const LandingPage = React.lazy(() => import('./pages/landing/LandingHomePage'));
+const AboutPage = React.lazy(() => import('./pages/landing/AboutPage'));
+const FeaturePage = React.lazy(() => import('./pages/landing/FeaturePage'));
+const FeatureDetailPage = React.lazy(() => import('./pages/landing/FeatureDetailPage'));
+const TestimonialPage = React.lazy(() => import('./pages/landing/TestimonialPage'));
+const ContactPage = React.lazy(() => import('./pages/landing/ContactPage'));
+const NotFoundPage = React.lazy(() => import('./pages/landing/NotFoundPage'));
 const AdminPortalPage = React.lazy(() => import('./pages/admin/AdminPortalPage'));
 const AdminPortalLayout = React.lazy(() => import('./components/layout/AdminPortalLayout'));
 const LoginPage = React.lazy(() => import('./pages/auth/LoginPage'));
@@ -43,6 +49,12 @@ export default function App() {
         <React.Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/feature" element={<FeaturePage />} />
+            <Route path="/feature/:slug" element={<FeatureDetailPage />} />
+            <Route path="/testimonial" element={<TestimonialPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/404" element={<NotFoundPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin/login" element={<Navigate to="/login" replace />} />
             <Route path="/register" element={<RegisterPage />} />

@@ -22,7 +22,7 @@ const navigation = [
   { view: 'applications', label: 'Review applications', icon: Building2 },
   { view: 'hospitals', label: 'Hospital Tiers', icon: Layers },
   { view: 'items', label: 'Item & Price Catalog', icon: Package },
-  { view: 'ambulances', label: 'Ambulance Management', icon: Ambulance },
+  { view: 'ambulances', label: 'Ambulances', icon: Ambulance },
   { view: 'wallet', label: 'Wallet & Payouts', icon: Wallet },
   { view: 'directory', label: 'Platform directories', icon: Users },
   { view: 'users', label: 'Accounts', icon: Users },
@@ -109,16 +109,14 @@ export default function AdminPortalLayout({ children }: { children: React.ReactN
                 navigate(`/admin?view=${item.view}`);
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-white/18 backdrop-blur-md text-white border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_12px_rgba(0,0,0,0.15)]'
-                  : 'text-emerald-100/90 hover:bg-white/10 hover:text-white border border-transparent'
-              }`}
+              className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all cursor-pointer ${isActive
+                ? 'bg-white/18 backdrop-blur-md text-white border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_12px_rgba(0,0,0,0.15)]'
+                : 'text-emerald-100/90 hover:bg-white/10 hover:text-white border border-transparent'
+                }`}
             >
               <Icon
-                className={`h-4.5 w-4.5 shrink-0 ${
-                  isActive ? 'text-white' : 'text-emerald-300/80'
-                }`}
+                className={`h-4.5 w-4.5 shrink-0 ${isActive ? 'text-white' : 'text-emerald-300/80'
+                  }`}
               />
               <span>{item.label}</span>
             </button>
@@ -153,9 +151,8 @@ export default function AdminPortalLayout({ children }: { children: React.ReactN
     <div className="min-h-screen bg-transparent flex">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:fixed lg:inset-y-0 ${
-          desktopSidebarOpen ? 'lg:flex' : 'lg:hidden'
-        } lg:w-64 lg:flex-col z-30`}
+        className={`hidden lg:fixed lg:inset-y-0 ${desktopSidebarOpen ? 'lg:flex' : 'lg:hidden'
+          } lg:w-64 lg:flex-col z-30`}
       >
         <SidebarContent />
       </aside>
@@ -181,9 +178,8 @@ export default function AdminPortalLayout({ children }: { children: React.ReactN
 
       {/* Main Content */}
       <div
-        className={`flex-1 flex flex-col ${
-          desktopSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
-        } min-w-0 transition-all duration-200`}
+        className={`flex-1 flex flex-col ${desktopSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+          } min-w-0 transition-all duration-200`}
       >
         {/* Sticky Topbar */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-white/60 bg-white/70 backdrop-blur-xl shadow-xs px-4 sm:px-8">

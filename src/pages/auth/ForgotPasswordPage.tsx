@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../../api/client';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
+import AuthSplitLayout from '../../components/landing/AuthSplitLayout';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -59,105 +60,120 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-transparent p-6">
-      <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
-        <h1 className="text-xl font-extrabold text-slate-900">Reset Password</h1>
-        <p className="mt-1 text-xs text-slate-500">
-          Recover access to your Doctor or Hospital account
-        </p>
-
-        {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-            {error}
-          </div>
-        )}
-        {message && (
-          <div className="mt-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-xs font-semibold text-[#065F46]">
-            {message}
-          </div>
-        )}
-
-        {step === 'request' ? (
-          <form onSubmit={handleRequest} className="mt-5 space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoCapitalize="none"
-                autoComplete="email"
-                required
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-[#00A86B] px-4 py-3 text-sm font-bold text-white hover:bg-[#008F5B] cursor-pointer"
-            >
-              {loading ? 'Sending...' : 'Send Reset Code'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleReset} className="mt-5 space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Reset Code</label>
-              <input
-                type="text"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="6-digit code"
-                required
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">New Password</label>
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                autoComplete="new-password"
-                minLength={8}
-                required
-                placeholder="Create a strong password"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-              />
-              <p className="mt-1 text-xs text-slate-500">{PASSWORD_POLICY_MESSAGE}</p>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Confirm New Password</label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                required
-                placeholder="Re-enter your new password"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-[#00A86B] px-4 py-3 text-sm font-bold text-white hover:bg-[#008F5B] cursor-pointer"
-            >
-              {loading ? 'Updating...' : 'Reset Password'}
-            </button>
-          </form>
-        )}
-
-        <div className="mt-6 text-center text-xs">
-          <Link to="/login" className="font-bold text-[#00A86B] hover:text-[#008F5B]">
-            Back to Sign in
-          </Link>
-        </div>
+    <AuthSplitLayout
+      title="Recover Your Account."
+      subtitle="Enter your registered email address to receive a verification code and reset your password."
+    >
+      <div className="text-center mb-4">
+        <h4 className="text-uppercase text-primary">Account Recovery</h4>
+        <h2 className="mb-2">Reset Your Password</h2>
+        <p className="text-muted mb-0">Recover access to your Doctor or Hospital account</p>
       </div>
-    </div>
+
+                {error && (
+                  <div className="alert alert-danger" role="alert">
+                    {error}
+                  </div>
+                )}
+                {message && (
+                  <div className="alert alert-success" role="alert">
+                    {message}
+                  </div>
+                )}
+
+                {step === 'request' ? (
+                  <form onSubmit={handleRequest}>
+                    <div className="row g-4">
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="email"
+                            className="form-control bg-light border-0"
+                            id="resetEmail"
+                            placeholder="Email Address"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            autoCapitalize="none"
+                            autoComplete="email"
+                            required
+                          />
+                          <label htmlFor="resetEmail">Email Address</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="btn btn-primary w-100 py-3 rounded-pill"
+                        >
+                          {loading ? 'Sending Code...' : 'Send Reset Code'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                ) : (
+                  <form onSubmit={handleReset}>
+                    <div className="row g-4">
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="text"
+                            className="form-control bg-light border-0"
+                            id="resetOtp"
+                            placeholder="Reset Code (OTP)"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                            required
+                          />
+                          <label htmlFor="resetOtp">Reset Code (OTP)</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="password"
+                            className="form-control bg-light border-0"
+                            id="newPassword"
+                            placeholder="New Password"
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            required
+                          />
+                          <label htmlFor="newPassword">New Password</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="password"
+                            className="form-control bg-light border-0"
+                            id="confirmPassword"
+                            placeholder="Confirm Password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
+                          />
+                          <label htmlFor="confirmPassword">Confirm Password</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="btn btn-primary w-100 py-3 rounded-pill"
+                        >
+                          {loading ? 'Resetting...' : 'Reset Password'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                <div className="text-center mt-4">
+                  <Link to="/login" className="text-primary fw-bold text-decoration-none">
+                    <i className="fas fa-arrow-left me-2"></i>Back to Login
+                  </Link>
+                </div>
+    </AuthSplitLayout>
   );
 }

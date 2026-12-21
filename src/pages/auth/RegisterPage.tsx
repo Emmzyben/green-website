@@ -1,23 +1,113 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Building2, Stethoscope, ArrowRight, CheckCircle2 } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../../utils/passwordPolicy';
+import GoogleAuthButton from '../../components/auth/GoogleAuthButton';
+import LandingLayout from '../../components/landing/LandingLayout';
+import PageHeader from '../../components/landing/PageHeader';
+import AuthSplitLayout from '../../components/landing/AuthSplitLayout';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { setSession } = useAuth();
   const [role, setRole] = useState<'provider' | 'doctor'>('provider');
-  const [step, setStep] = useState<'init' | 'otp' | 'password'>('init');
+  const [step, setStep] = useState<'init' | 'otp' | 'password' | 'google-link'>('init');
   const [email, setEmail] = useState('');
   const [userId, setUserId] = useState<number | null>(null);
   const [otp, setOtp] = useState('');
+  const [googleCredential, setGoogleCredential] = useState('');
   const [passwordSetupToken, setPasswordSetupToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  const completePortalSession = (data: any, fallbackEmail: string) => {
+    const userRole = data.role;
+    if (!['provider', 'doctor', 'admin', 'subadmin', 'department_staff'].includes(userRole)) {
+      setError('This account type must sign in through the Green mobile app.');
+      return;
+    }
+    const departmentRoutes: Record<string, string> = {
+      lab: '/department/lab',
+      radiology: '/department/radiology',
+      pharmacy: '/department/pharmacy',
+    };
+    if (userRole === 'department_staff' && !departmentRoutes[data.department]) {
+      setError(
+        'There is no web dashboard configured for your department yet. Please contact your hospital administrator.'
+      );
+      return;
+    }
+
+    setSession(
+      {
+        id: data.userId,
+        email: data.email || fallbackEmail.trim(),
+        role: userRole,
+        department: data.department,
+        onboarding_step: data.onboardingCompleted ? 'completed' : 'pending',
+      },
+      data.accessToken,
+      data.refreshToken
+    );
+
+    if (userRole === 'admin' || userRole === 'subadmin') {
+      navigate('/admin');
+    } else if (userRole === 'provider') {
+      navigate(data.onboardingCompleted ? '/hospital' : '/onboarding/hospital');
+    } else if (userRole === 'department_staff') {
+      navigate(departmentRoutes[data.department]);
+    } else {
+      navigate(data.onboardingCompleted ? '/doctor' : '/onboarding/doctor');
+    }
+  };
+
+  const handleGoogleRegister = async (credential: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/google/register', { credential, role });
+      if (res.data?.success && res.data.data) {
+        completePortalSession(res.data.data, res.data.data.email || '');
+      }
+    } catch (err: any) {
+      const response = err?.response?.data;
+      if (response?.code === 'GOOGLE_LINK_REQUIRED') {
+        setGoogleCredential(credential);
+        setStep('google-link');
+      }
+      setError(response?.message || err?.message || 'Google sign-up failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!googleCredential || !/^\d{6}$/.test(otp)) {
+      setError('Enter the 6-digit code sent to your email.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/google/link/complete', {
+        credential: googleCredential,
+        otp: otp.trim(),
+      });
+      if (res.data?.success && res.data.data) {
+        completePortalSession(res.data.data, res.data.data.email || '');
+      }
+    } catch (err: any) {
+      setError(
+        err?.response?.data?.message || err?.message || 'Could not link this Google account.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleInit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,268 +181,243 @@ export default function RegisterPage() {
         confirmPassword,
       });
       if (res.data?.success && res.data.data) {
-        const { accessToken, refreshToken, role: userRole, userId: uid, onboardingCompleted } =
-          res.data.data;
-        if (accessToken) {
-          setSession(
-            {
-              id: uid,
-              email: email.trim(),
-              role: userRole,
-              onboarding_step: onboardingCompleted ? 'completed' : 'pending',
-            },
-            accessToken,
-            refreshToken
-          );
-          navigate(userRole === 'provider' ? '/onboarding/hospital' : '/onboarding/doctor');
-        } else {
-          navigate('/login');
-        }
+        completePortalSession(res.data.data, email);
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Could not set password.');
+      setError(err?.response?.data?.message || 'Could not complete registration.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex bg-transparent">
-      {/* Left green brand panel with background image */}
-      <div
-        className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 text-white relative overflow-hidden bg-cover bg-center"
-        style={{ backgroundImage: "url('/login-bg.jpg')" }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-[#064E3B]/92 via-[#065F46]/82 to-[#047857]/78" />
-
-        <div className="relative z-10 flex items-center">
-          <img
-            src="/logo.png"
-            alt="Green"
-            className="h-12 w-auto rounded-xl object-contain bg-white/95 px-2.5 py-1.5 shadow-md"
-          />
-        </div>
-
-        <div className="relative z-10 max-w-md">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
-            Create your hospital or doctor account.
-          </h1>
-          <p className="mt-4 text-emerald-50/90 text-sm leading-relaxed">
-            Set up your facility or doctor profile in a few minutes to start managing
-            patient visits, wards, and clinical departments.
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-8">
-            <section>
-              <div className="mb-3 flex items-center gap-2.5">
-                <Building2 className="h-5 w-5 shrink-0 text-emerald-300" />
-                <h2 className="text-sm font-bold">Hospitals &amp; Clinics</h2>
-              </div>
-              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-emerald-100/85 marker:text-emerald-300">
-                <li>Check in patients and manage bookings</li>
-                <li>Track beds, wards, and admissions</li>
-                <li>Manage doctors and hospital staff</li>
-                <li>Monitor ambulance dispatches</li>
-              </ul>
-            </section>
-            <section>
-              <div className="mb-3 flex items-center gap-2.5">
-                <Stethoscope className="h-5 w-5 shrink-0 text-emerald-300" />
-                <h2 className="text-sm font-bold">Doctors</h2>
-              </div>
-              <ul className="list-disc space-y-2 pl-4 text-xs leading-relaxed text-emerald-100/85 marker:text-emerald-300">
-                <li>Review checked-in patients</li>
-                <li>Manage consultation schedules</li>
-                <li>Record consultation notes and orders</li>
-                <li>Review consultation history and admissions</li>
-              </ul>
-            </section>
-          </div>
-        </div>
-
-        <p className="relative z-10 text-xs text-emerald-100/75">
-          Looking to book a doctor appointment or book an ambulance? <b style={{ color: '#ffffff',fontSize:'15px' }}>Use the Green mobile app.</b>
-        </p>
-      </div>
-
-      {/* Right registration form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl p-8 shadow-sm">
-          <div className="mb-5 flex items-center justify-between">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#00A86B] transition-colors"
-            >
-              &larr; Back to Home
-            </Link>
-            <Link
-              to="/login"
-              className="text-xs font-bold text-[#00A86B] hover:text-[#008F5B] transition-colors"
-            >
-              Sign in &rarr;
-            </Link>
-          </div>
-          <div className="flex flex-col items-center text-center gap-3 mb-7">
-            <img
-              src="/logo.png"
-              alt="Green"
-              className="h-11 w-auto rounded-xl object-contain"
-            />
-            <div>
-              <h2 className="text-2xl font-extrabold text-slate-900 leading-tight">
-                Create Portal Account
-              </h2>
-
-            </div>
-          </div>
-
-          {error && (
-            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-              {error}
-            </div>
-          )}
-
-          {step === 'init' && (
-            <form onSubmit={handleInit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-2">
-                  Select Account Type
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setRole('provider')}
-                    className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all cursor-pointer ${role === 'provider'
-                        ? 'border-[#00A86B] bg-[#ECFDF5] ring-1 ring-[#00A86B]'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                      }`}
-                  >
-                    <Building2
-                      className={`h-5 w-5 mb-2 ${role === 'provider' ? 'text-[#00A86B]' : 'text-slate-400'
-                        }`}
-                    />
-                    <span className="text-sm font-bold text-slate-900">Hospital / Clinic</span>
-                    <span className="text-[11px] text-slate-500 mt-0.5">
-                      Front desk, wards &amp; staff
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setRole('doctor')}
-                    className={`flex flex-col items-start rounded-xl border p-4 text-left transition-all cursor-pointer ${role === 'doctor'
-                        ? 'border-[#00A86B] bg-[#ECFDF5] ring-1 ring-[#00A86B]'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                      }`}
-                  >
-                    <Stethoscope
-                      className={`h-5 w-5 mb-2 ${role === 'doctor' ? 'text-[#00A86B]' : 'text-slate-400'
-                        }`}
-                    />
-                    <span className="text-sm font-bold text-slate-900">Doctor</span>
-                    <span className="text-[11px] text-slate-500 mt-0.5">
-                      Consultations &amp; schedules
-                    </span>
-                  </button>
+    <AuthSplitLayout
+      title="Join The Green Network."
+      subtitle="Register your hospital, clinic, or medical practice to connect with patients and care teams."
+    >
+      <div className="text-center mb-4">
+        <h4 className="text-uppercase text-primary">Create Account</h4>
+                  <h2 className="mb-2">Join Green Portal</h2>
+                  <p className="text-muted mb-0">
+                    Register as a Hospital / Clinic or Doctor
+                  </p>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@hospital.com"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-                />
-              </div>
+                {error && (
+                  <div className="alert alert-danger" role="alert">
+                    {error}
+                  </div>
+                )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-4 py-3 text-sm font-bold text-white hover:bg-[#008F5B] disabled:opacity-60 cursor-pointer"
-              >
-                {loading ? 'Sending code...' : 'Continue'}
-                {!loading && <ArrowRight className="h-4 w-4" />}
-              </button>
-            </form>
-          )}
+                {step === 'init' && (
+                  <>
+                    <div className="row g-3 mb-4">
+                      <div className="col-6">
+                        <button
+                          type="button"
+                          onClick={() => setRole('provider')}
+                          className={`btn w-100 py-3 rounded-pill ${role === 'provider' ? 'btn-primary' : 'btn-outline-secondary'
+                            }`}
+                        >
+                          <i className="fas fa-hospital me-2"></i>Hospital
+                        </button>
+                      </div>
+                      <div className="col-6">
+                        <button
+                          type="button"
+                          onClick={() => setRole('doctor')}
+                          className={`btn w-100 py-3 rounded-pill ${role === 'doctor' ? 'btn-primary' : 'btn-outline-secondary'
+                            }`}
+                        >
+                          <i className="fas fa-user-md me-2"></i>Doctor
+                        </button>
+                      </div>
+                    </div>
 
-          {step === 'otp' && (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <p className="text-sm text-slate-600">
-                We sent a verification code to <strong>{email}</strong>.
-              </p>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Verification Code
-                </label>
-                <input
-                  type="text"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  placeholder="Enter 6-digit OTP"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm tracking-widest focus:border-[#00A86B] focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-4 py-3 text-sm font-bold text-white hover:bg-[#008F5B] cursor-pointer"
-              >
-                {loading ? 'Verifying...' : 'Verify Code'}
-              </button>
-            </form>
-          )}
+                    <form onSubmit={handleInit}>
+                      <div className="row g-4">
+                        <div className="col-12">
+                          <div className="form-floating">
+                            <input
+                              type="email"
+                              className="form-control bg-light border-0"
+                              id="regEmail"
+                              placeholder="Email Address"
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              autoCapitalize="none"
+                              autoComplete="email"
+                              required
+                            />
+                            <label htmlFor="regEmail">Email Address</label>
+                          </div>
+                        </div>
+                        <div className="col-12">
+                          <button
+                            type="submit"
+                            disabled={loading}
+                            className="btn btn-primary w-100 py-3 rounded-pill"
+                          >
+                            {loading ? 'Sending Code...' : 'Continue with Email'}
+                          </button>
+                        </div>
+                      </div>
+                    </form>
 
-          {step === 'password' && (
-            <form onSubmit={handleSetPassword} className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#065F46] bg-[#ECFDF5] p-3 rounded-xl border border-[#A7F3D0]">
-                <CheckCircle2 className="h-4 w-4 text-[#00A86B]" />
-                Email verified! Choose a password to finish setup.
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Create a strong password"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-                />
-                <p className="mt-1 text-xs text-slate-500">{PASSWORD_POLICY_MESSAGE}</p>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Confirm Password
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter your password"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#00A86B] focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00A86B] px-4 py-3 text-sm font-bold text-white hover:bg-[#008F5B] cursor-pointer"
-              >
-                {loading ? 'Creating account...' : 'Complete Registration'}
-              </button>
-            </form>
-          )}
+                    <div className="my-4 text-center text-muted">
+                      <span>or register with</span>
+                    </div>
 
-          <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
-            Already have an account?{' '}
-            <Link to="/login" className="font-bold text-[#00A86B] hover:text-[#008F5B]">
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+                    <div className="d-flex justify-content-center mb-4">
+                      <GoogleAuthButton
+                        onCredential={handleGoogleRegister}
+                        onError={(msg) => setError(msg)}
+                        disabled={loading}
+                        text="signup_with"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {step === 'otp' && (
+                  <form onSubmit={handleVerifyOtp}>
+                    <div className="row g-4">
+                      <div className="col-12">
+                        <p className="text-muted text-center mb-0">
+                          Enter the 6-digit verification code sent to <strong>{email}</strong>
+                        </p>
+                      </div>
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="text"
+                            className="form-control bg-light border-0"
+                            id="regOtp"
+                            placeholder="6-Digit Code"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                            maxLength={6}
+                            required
+                          />
+                          <label htmlFor="regOtp">6-Digit Verification Code</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="btn btn-primary w-100 py-3 rounded-pill"
+                        >
+                          {loading ? 'Verifying...' : 'Verify Code'}
+                        </button>
+                      </div>
+                      <div className="col-12 d-flex justify-content-between align-items-center">
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => {
+                            setError('');
+                            setOtp('');
+                            setStep('init');
+                          }}
+                          className="btn btn-link text-secondary p-0 text-decoration-none"
+                        >
+                          Change Email
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={handleInit}
+                          className="btn btn-link text-primary fw-bold p-0 text-decoration-none"
+                        >
+                          Resend Code
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                {step === 'password' && (
+                  <form onSubmit={handleSetPassword}>
+                    <div className="row g-4">
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="password"
+                            className="form-control bg-light border-0"
+                            id="regPassword"
+                            placeholder="Create Password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                          />
+                          <label htmlFor="regPassword">Create Password</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="password"
+                            className="form-control bg-light border-0"
+                            id="regConfirmPassword"
+                            placeholder="Confirm Password"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            required
+                          />
+                          <label htmlFor="regConfirmPassword">Confirm Password</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="btn btn-primary w-100 py-3 rounded-pill"
+                        >
+                          {loading ? 'Creating Account...' : 'Complete Registration'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                {step === 'google-link' && (
+                  <form onSubmit={handleGoogleLink}>
+                    <div className="row g-4">
+                      <div className="col-12">
+                        <div className="form-floating">
+                          <input
+                            type="text"
+                            className="form-control bg-light border-0"
+                            id="googleLinkOtp"
+                            placeholder="6-Digit Code"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                            maxLength={6}
+                            required
+                          />
+                          <label htmlFor="googleLinkOtp">6-Digit Verification Code</label>
+                        </div>
+                      </div>
+                      <div className="col-12">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="btn btn-primary w-100 py-3 rounded-pill"
+                        >
+                          {loading ? 'Verifying...' : 'Verify & Link Google Account'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+
+                <div className="text-center mt-4">
+                  <span className="text-muted">Already have an account? </span>
+                  <Link to="/login" className="text-primary fw-bold text-decoration-none">
+                    Sign In
+                  </Link>
+                </div>
+    </AuthSplitLayout>
   );
 }
