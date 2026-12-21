@@ -269,8 +269,8 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
                 <a href="#!">
                   <i className="fa fa-map-marker-alt me-2"></i> 123 Healthcare Avenue, Medical District
                 </a>
-                <a href="mailto:support@greenhealth.com">
-                  <i className="fas fa-envelope me-2"></i> support@greenhealth.com
+                <a href="mailto:support@fmclgreen.com">
+                  <i className="fas fa-envelope me-2"></i> support@fmclgreen.com
                 </a>
                 <a href="tel:+18005550199" className="mb-3">
                   <i className="fas fa-phone me-2"></i> +1 (800) 555-0199

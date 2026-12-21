@@ -23,7 +23,7 @@ export default function ContactPage() {
                     <i className="fas fa-envelope fa-2x text-secondary me-4"></i>
                     <div>
                       <h4>Mail Us</h4>
-                      <p className="mb-0">support@greenhealth.com</p>
+                      <p className="mb-0">support@fmclgreen.com</p>
                     </div>
                   </div>
                 </div>
