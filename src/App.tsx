@@ -42,35 +42,19 @@ const WalletPage = React.lazy(() => import('./pages/shared/WalletPage'));
 const AdminHospitalsPage = React.lazy(() => import('./pages/admin/AdminHospitalsPage'));
 const AdminItemsPage = React.lazy(() => import('./pages/admin/AdminItemsPage'));
 
-const LandingSpinner = (
-  <div
-    id="spinner"
-    className="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center"
-    style={{ zIndex: 99999 }}
-  >
-    <div
-      className="spinner-border text-success"
-      style={{ width: '3rem', height: '3rem' }}
-      role="status"
-    >
-      <span className="visually-hidden">Loading...</span>
-    </div>
-  </div>
-);
-
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <React.Suspense fallback={<PageLoader />}>
           <Routes>
-            <Route path="/" element={<React.Suspense fallback={LandingSpinner}><LandingPage /></React.Suspense>} />
-            <Route path="/about" element={<React.Suspense fallback={LandingSpinner}><AboutPage /></React.Suspense>} />
-            <Route path="/feature" element={<React.Suspense fallback={LandingSpinner}><FeaturePage /></React.Suspense>} />
-            <Route path="/feature/:slug" element={<React.Suspense fallback={LandingSpinner}><FeatureDetailPage /></React.Suspense>} />
-            <Route path="/testimonial" element={<React.Suspense fallback={LandingSpinner}><TestimonialPage /></React.Suspense>} />
-            <Route path="/contact" element={<React.Suspense fallback={LandingSpinner}><ContactPage /></React.Suspense>} />
-            <Route path="/404" element={<React.Suspense fallback={LandingSpinner}><NotFoundPage /></React.Suspense>} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/feature" element={<FeaturePage />} />
+            <Route path="/feature/:slug" element={<FeatureDetailPage />} />
+            <Route path="/testimonial" element={<TestimonialPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/404" element={<NotFoundPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin/login" element={<Navigate to="/login" replace />} />
             <Route path="/register" element={<RegisterPage />} />
