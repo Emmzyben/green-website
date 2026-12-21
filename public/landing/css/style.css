@@ -1015,3 +1015,30 @@
     background: #00A86B !important;
     border-color: #00A86B !important;
 }
+
+/* Ensure landing page fonts override portal Inter font in production builds */
+.landing-root,
+.landing-root p,
+.landing-root a,
+.landing-root button,
+.landing-root input,
+.landing-root label,
+.landing-root span,
+.landing-root li {
+    font-family: 'Open Sans', sans-serif !important;
+}
+
+.landing-root h1,
+.landing-root h2,
+.landing-root h3,
+.landing-root h4,
+.landing-root h5,
+.landing-root h6,
+.landing-root .display-1,
+.landing-root .display-2,
+.landing-root .display-3,
+.landing-root .display-4,
+.landing-root .display-5,
+.landing-root .display-6 {
+    font-family: 'Playfair Display', serif !important;
+}
