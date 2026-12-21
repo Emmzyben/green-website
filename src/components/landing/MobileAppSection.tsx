@@ -5,10 +5,12 @@ export default function MobileAppSection() {
         <div className="row g-5 align-items-center">
           <div className="col-lg-6 wow fadeInLeft" data-wow-delay="0.2s">
             <img
-              src="/landing/img/nurse.png"
+              src="/landing/img/nurse-optimized.jpg"
               className="img-fluid rounded w-100"
               style={{ objectFit: 'cover', maxHeight: '450px' }}
               alt="Green Mobile App"
+              loading="lazy"
+              decoding="async"
             />
           </div>
           <div className="col-lg-6 wow fadeInRight" data-wow-delay="0.2s">

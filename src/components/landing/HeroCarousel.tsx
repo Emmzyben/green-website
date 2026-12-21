@@ -11,10 +11,12 @@ export default function HeroCarousel() {
         <div className="carousel-inner" role="listbox">
           <div className="carousel-item active">
             <img
-              src="landing/img/hero1.png"
+              src="/landing/img/hero1-optimized.jpg"
               className="img-fluid w-100"
               style={{ height: '650px', objectFit: 'cover', objectPosition: 'center 25%' }}
               alt="Green"
+              fetchPriority="high"
+              decoding="async"
             />
             <div className="carousel-caption-1">
               <div className="carousel-caption-1-content" style={{ maxWidth: '900px' }}>
@@ -68,10 +70,12 @@ export default function HeroCarousel() {
           </div>
           <div className="carousel-item">
             <img
-              src="landing/img/hero2.jpg"
+              src="/landing/img/hero2.jpg"
               className="img-fluid w-100"
               style={{ height: '650px', objectFit: 'cover', objectPosition: 'center 25%' }}
               alt="Green"
+              loading="lazy"
+              decoding="async"
             />
             <div className="carousel-caption-2">
               <div className="carousel-caption-2-content" style={{ maxWidth: '900px' }}>

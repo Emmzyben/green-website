@@ -14,7 +14,7 @@ export default function ContactPage() {
                     <i className="fas fa-map-marker-alt fa-2x text-secondary me-4"></i>
                     <div>
                       <h4>Address</h4>
-                      <p className="mb-0">123 Healthcare Avenue, Medical District</p>
+                      <p className="mb-0">House 7 uka ezenwe close, off 14 road, 2nd avenue Gwarimpa Abuja.</p>
                     </div>
                   </div>
                 </div>
@@ -32,7 +32,7 @@ export default function ContactPage() {
                     <i className="fa fa-phone-alt fa-2x text-secondary me-4"></i>
                     <div>
                       <h4>Telephone</h4>
-                      <p className="mb-0">+1 (800) 555-0199</p>
+                      <p className="mb-0">08068976364</p>
                     </div>
                   </div>
                 </div>

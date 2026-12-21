@@ -53,6 +53,8 @@ export default function TestimonialSection() {
                   className="img-fluid border border-4 border-primary"
                   style={{ width: '100px', height: '100px', borderRadius: '50px', objectFit: 'cover' }}
                   alt={t.name}
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <div className="d-block">

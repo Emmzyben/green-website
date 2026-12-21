@@ -4,7 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import RoleGuard from './components/layout/RoleGuard';
 import PageLoader from './components/ui/PageLoader';
 
-const LandingPage = React.lazy(() => import('./pages/landing/LandingHomePage'));
+import LandingPage from './pages/landing/LandingHomePage';
 const AboutPage = React.lazy(() => import('./pages/landing/AboutPage'));
 const FeaturePage = React.lazy(() => import('./pages/landing/FeaturePage'));
 const FeatureDetailPage = React.lazy(() => import('./pages/landing/FeatureDetailPage'));

@@ -12,6 +12,8 @@ export default function AboutSection() {
                 className="img-fluid rounded h-100 w-100"
                 style={{ objectFit: 'cover' }}
                 alt="About Green"
+                loading="lazy"
+                decoding="async"
               />
               <div className="about-exp">
                 <span>Mobile App &amp; Web Portal</span>

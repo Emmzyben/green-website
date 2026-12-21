@@ -29,7 +29,7 @@ declare global {
   }
 }
 
-function loadScriptSequential(src: string): Promise<void> {
+function loadLandingScript(src: string): Promise<void> {
   return new Promise((resolve) => {
     const existing = document.querySelector(`script[data-landing-src="${src}"]`);
     if (existing) {
@@ -38,6 +38,7 @@ function loadScriptSequential(src: string): Promise<void> {
     }
     const script = document.createElement('script');
     script.src = src;
+    // Keep dependency execution in array order while allowing downloads to overlap.
     script.async = false;
     script.setAttribute('data-landing-src', src);
     script.onload = () => resolve();
@@ -76,10 +77,7 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
     let cancelled = false;
 
     (async () => {
-      for (const src of LANDING_SCRIPTS) {
-        if (cancelled) return;
-        await loadScriptSequential(src);
-      }
+      await Promise.all(LANDING_SCRIPTS.map(loadLandingScript));
       if (cancelled) return;
 
       // Initialize WOW.js
@@ -267,13 +265,13 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
               <div className="footer-item d-flex flex-column">
                 <h4 className="text-white mb-4">Contact Info</h4>
                 <a href="#!">
-                  <i className="fa fa-map-marker-alt me-2"></i> 123 Healthcare Avenue, Medical District
+                  <i className="fa fa-map-marker-alt me-2"></i> House 7 uka ezenwe close, off 14 road, 2nd avenue Gwarimpa Abuja.
                 </a>
                 <a href="mailto:support@fmclgreen.com">
                   <i className="fas fa-envelope me-2"></i> support@fmclgreen.com
                 </a>
-                <a href="tel:+18005550199" className="mb-3">
-                  <i className="fas fa-phone me-2"></i> +1 (800) 555-0199
+                <a href="tel:08068976364" className="mb-3">
+                  <i className="fas fa-phone me-2"></i> 08068976364
                 </a>
               </div>
             </div>
