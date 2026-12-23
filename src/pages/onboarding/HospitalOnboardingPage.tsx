@@ -22,10 +22,10 @@ async function uploadFile(file: File) {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
   const url = response.data?.files?.[0]?.url;
-  if (!response.data?.success || typeof url !== 'string') {
+  if (!response.data?.success || typeof url !== 'string' || !url.trim()) {
     throw new Error(`Could not upload ${file.name}.`);
   }
-  return url;
+  return url.trim();
 }
 
 export default function HospitalOnboardingPage() {
@@ -76,7 +76,7 @@ export default function HospitalOnboardingPage() {
       }
 
       const uploadedImages = await Promise.all(facilityImages.map(uploadFile));
-      await api.post('/providers/apply', {
+      const response = await api.post('/providers/apply', {
         facilityName: facilityName.trim(),
         registrationNumber: registrationNumber.trim(),
         facilityType,
@@ -96,6 +96,9 @@ export default function HospitalOnboardingPage() {
         facilityImages: uploadedImages,
         docUrls,
       });
+      if (!response.data?.success) {
+        throw new Error(response.data?.message || 'Application submission was not confirmed.');
+      }
       await refreshUser();
       navigate('/hospital');
     } catch (err: any) {

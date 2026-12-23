@@ -73,12 +73,17 @@ export default function DoctorProfilePage() {
       const res = await api.post('/doctors/profile/image', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      if (res.data?.success) {
-        setBanner('Profile photo updated.');
-        fetchAll();
+      const imageUrl = res.data?.data?.image_url;
+      if (!res.data?.success) {
+        throw new Error(res.data?.message || 'Profile photo upload was not confirmed.');
       }
+      if (typeof imageUrl !== 'string' || !imageUrl.trim()) {
+        throw new Error('Upload did not return the updated photo URL.');
+      }
+      setProfile((current: any) => current ? { ...current, image_url: imageUrl } : current);
+      setBanner('Profile photo updated.');
     } catch (err: any) {
-      setBanner(err?.response?.data?.message || 'Could not upload photo.');
+      setBanner(err?.response?.data?.message || err?.message || 'Could not upload photo.');
     } finally {
       setUploading(false);
       e.target.value = '';
