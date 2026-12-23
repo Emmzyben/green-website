@@ -104,7 +104,8 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
     return () => {
       cancelled = true;
       window.clearTimeout(fallbackTimer);
-      links.forEach((l) => l.remove());
+      // Landing styles remain loaded across landing-page navigation.
+      void links;
     };
   }, []);
 
@@ -196,10 +197,16 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
     location.pathname === path ? 'nav-item nav-link active' : 'nav-item nav-link';
 
   return (
-    <div
-      className="landing-root"
-      style={{ visibility: landingStylesReady ? 'visible' : 'hidden' }}
-    >
+    <>
+      {!landingStylesReady && (
+        <div id="green-route-loader" aria-label="Loading page">
+          <img src="/logo.png" alt="Green" />
+        </div>
+      )}
+      <div
+        className="landing-root"
+        style={{ visibility: landingStylesReady ? 'visible' : 'hidden' }}
+      >
       {/* Navbar & Hero Start */}
       <div className="container-fluid position-relative p-0">
         <nav className="navbar navbar-expand-lg navbar-light px-4 px-lg-5 py-3 py-lg-0">
@@ -345,6 +352,7 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
       >
         <i className="fa fa-arrow-up"></i>
       </a>
-    </div>
+      </div>
+    </>
   );
 }
