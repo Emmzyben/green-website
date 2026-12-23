@@ -14,7 +14,26 @@
 </head>
 
 <body class="bg-slate-50 text-slate-900 antialiased">
-  <div id="root"></div>
+  <div id="green-app-loader" aria-label="Loading Green">
+    <img src="/logo.png" alt="Green" />
+  </div>
+  <div id="root" style="visibility:hidden"></div>
+  <style>
+    #green-app-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+    }
+    #green-app-loader img {
+      width: 160px;
+      max-width: 55vw;
+      height: auto;
+    }
+  </style>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

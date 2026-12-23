@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 const LANDING_STYLES = [
@@ -54,20 +54,56 @@ interface LandingLayoutProps {
 
 export default function LandingLayout({ children, hero }: LandingLayoutProps) {
   const location = useLocation();
+  const [landingStylesReady, setLandingStylesReady] = useState(false);
 
-  // Inject landing CSS on mount and remove on unmount so portal Tailwind styles stay clean
+  // Keep the landing page hidden until every landing stylesheet has loaded.
   useEffect(() => {
     const links: HTMLLinkElement[] = [];
-    LANDING_STYLES.forEach((href) => {
+    let cancelled = false;
+
+    const stylesPromise = Promise.all(LANDING_STYLES.map((href) => new Promise<void>((resolve) => {
+      const existing = document.querySelector<HTMLLinkElement>(
+        `link[data-landing-style="true"][href="${href}"]`
+      );
+      if (existing) {
+        if (existing.sheet) resolve();
+        else {
+          existing.addEventListener('load', () => resolve(), { once: true });
+          existing.addEventListener('error', () => resolve(), { once: true });
+        }
+        return;
+      }
+
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = href;
       link.setAttribute('data-landing-style', 'true');
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener('error', () => resolve(), { once: true });
       document.head.appendChild(link);
       links.push(link);
+    })));
+
+    const fallbackTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      document.getElementById('green-app-loader')?.remove();
+      const root = document.getElementById('root');
+      if (root) root.style.visibility = 'visible';
+      setLandingStylesReady(true);
+    }, 8000);
+
+    stylesPromise.then(() => {
+      window.clearTimeout(fallbackTimer);
+      if (cancelled) return;
+      document.getElementById('green-app-loader')?.remove();
+      const root = document.getElementById('root');
+      if (root) root.style.visibility = 'visible';
+      setLandingStylesReady(true);
     });
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(fallbackTimer);
       links.forEach((l) => l.remove());
     };
   }, []);
@@ -160,7 +196,10 @@ export default function LandingLayout({ children, hero }: LandingLayoutProps) {
     location.pathname === path ? 'nav-item nav-link active' : 'nav-item nav-link';
 
   return (
-    <div className="landing-root">
+    <div
+      className="landing-root"
+      style={{ visibility: landingStylesReady ? 'visible' : 'hidden' }}
+    >
       {/* Navbar & Hero Start */}
       <div className="container-fluid position-relative p-0">
         <nav className="navbar navbar-expand-lg navbar-light px-4 px-lg-5 py-3 py-lg-0">
